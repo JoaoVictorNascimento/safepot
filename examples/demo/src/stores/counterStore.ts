@@ -7,7 +7,8 @@ type CounterStore = {
   decrement: () => void;
 };
 
-// Curried form also supported: create<CounterStore>()((set) => ({ ... }))
+// Curried form: create<CounterStore>()((set) => ({ ... }))
+// Middlewares: persist(logger(create<CounterStore>()(...)), { name: "counter" })
 export const useCounterStore = create<CounterStore>((set) => ({
   count: 0,
   name: "Safepot",
