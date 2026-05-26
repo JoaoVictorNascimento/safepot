@@ -2,6 +2,16 @@ export { createStore } from "./core/createStore";
 export { createStoreHook } from "./react/createStoreHook";
 export { create } from "./api/create";
 export { shallow } from "./utils/shallow";
+export {
+  wrapStore,
+  pipeStore,
+  logger,
+  persist,
+  devtools,
+  createMemoryStorage,
+  createJSONStorage,
+  getDefaultStorage,
+} from "./middleware";
 
 export type {
   Store,
@@ -13,3 +23,11 @@ export type {
 export type { EqualityFn } from "./react/createStoreHook";
 
 export type { UseBoundStore, StateCreator as CreateState } from "./api/create";
+
+export type {
+  StoreEnhancer,
+  StorageAdapter,
+  LoggerOptions,
+  PersistOptions,
+  DevtoolsOptions,
+} from "./middleware";
