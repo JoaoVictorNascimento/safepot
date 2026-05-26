@@ -1,3 +1,5 @@
+import { batch, scheduleNotification } from "./batch";
+
 export type Listener<TState> = (
   state: TState,
   prevState: TState
@@ -18,6 +20,8 @@ export type Store<TState extends object> = {
   subscribe: (listener: Listener<TState>) => () => void;
 };
 
+export { batch } from "./batch";
+
 function hasStateChanged<TState extends object>(
   currentState: TState,
   partialState: Partial<TState>
@@ -29,6 +33,23 @@ function hasStateChanged<TState extends object>(
   }
 
   return false;
+}
+
+function notifyListeners<TState extends object>(
+  storeRef: object,
+  listeners: Set<Listener<TState>>,
+  getState: () => TState,
+  prevState: TState
+): void {
+  scheduleNotification(storeRef, prevState, (batchPrevState) => {
+    return () => {
+      const state = getState();
+
+      listeners.forEach((listener) => {
+        listener(state, batchPrevState);
+      });
+    };
+  });
 }
 
 export function createStore<TState extends object>(
@@ -52,6 +73,7 @@ function createStoreFromState<TState extends object>(
 ): Store<TState> {
   let state = initialState;
   const listeners = new Set<Listener<TState>>();
+  const storeRef = {};
 
   function getState(): TState {
     return state;
@@ -72,9 +94,7 @@ function createStoreFromState<TState extends object>(
       ...partialState,
     };
 
-    listeners.forEach((listener) => {
-      listener(state, prevState);
-    });
+    notifyListeners(storeRef, listeners, getState, prevState);
   }
 
   function subscribe(listener: Listener<TState>): () => void {
@@ -97,6 +117,7 @@ function createStoreFromCreator<TState extends object>(
 ): Store<TState> {
   const stateHolder: { state: TState | undefined } = { state: undefined };
   const listeners = new Set<Listener<TState>>();
+  const storeRef = {};
 
   function getState(): TState {
     if (stateHolder.state === undefined) {
@@ -144,9 +165,7 @@ function createStoreFromCreator<TState extends object>(
       ...partialState,
     };
 
-    listeners.forEach((listener) => {
-      listener(stateHolder.state!, prevState);
-    });
+    notifyListeners(storeRef, listeners, getState, prevState);
   }
 
   const returned = creator(setState, getForCreator);
