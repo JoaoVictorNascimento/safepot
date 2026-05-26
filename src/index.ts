@@ -7,6 +7,7 @@ export type {
   Store,
   Listener,
   StateUpdater,
+  StateCreator,
 } from "./core/createStore";
 
 export type { EqualityFn } from "./react/createStoreHook";
