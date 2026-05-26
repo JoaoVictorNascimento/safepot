@@ -24,6 +24,8 @@
     "dev": "tsup --watch",
     "clean": "rm -rf dist",
     "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "vanilla-test": "tsx examples/demo/src/tests/vanilla-test.ts"
   },
   "keywords": [
@@ -40,7 +42,8 @@
     "react": "^19.2.5",
     "tsup": "^8.0.0",
     "tsx": "^4.21.0",
-    "typescript": "^5.0.0"
+    "typescript": "^5.0.0",
+    "vitest": "^3.0.0"
   },
   "peerDependencies": {
     "react": ">=18"
