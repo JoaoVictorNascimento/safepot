@@ -12,6 +12,19 @@ export {
   createJSONStorage,
   getDefaultStorage,
 } from "./middleware";
+export {
+  createSlice,
+  combineSlices,
+  combineSliceMap,
+  DependencyGraph,
+  CircularDependencyError,
+  setupComputed,
+  asyncAction,
+  asyncActionWithLatest,
+  createInitialAsyncState,
+  setupEffects,
+  defineStore,
+} from "./enterprise";
 
 export type {
   Store,
@@ -19,6 +32,8 @@ export type {
   StateUpdater,
   StateCreator,
 } from "./core/createStore";
+
+export { batch } from "./core/createStore";
 
 export type { EqualityFn } from "./react/createStoreHook";
 
@@ -31,3 +46,13 @@ export type {
   PersistOptions,
   DevtoolsOptions,
 } from "./middleware";
+
+export type {
+  SliceCreator,
+  ComputedConfig,
+  AsyncStatus,
+  AsyncState,
+  AsyncActionStore,
+  EffectConfig,
+  DefineStoreConfig,
+} from "./enterprise";
