@@ -5,6 +5,7 @@ import {
   type StateUpdater,
 } from "../core/createStore";
 import { createStoreHook } from "../react/createStoreHook";
+import { bindStore } from "./bindStore";
 
 export type { StateCreator };
 
@@ -15,18 +16,6 @@ export type UseBoundStore<TState extends object> = ReturnType<
   setState: (updater: StateUpdater<TState>) => void;
   subscribe: (listener: Listener<TState>) => () => void;
 };
-
-function bindStore<TState extends object>(
-  store: ReturnType<typeof createStore<TState>>
-): UseBoundStore<TState> {
-  const useStore = createStoreHook(store);
-
-  return Object.assign(useStore, {
-    getState: store.getState,
-    setState: store.setState,
-    subscribe: store.subscribe,
-  });
-}
 
 /**
  * Creates a React-bound store. Supports direct and curried forms:
