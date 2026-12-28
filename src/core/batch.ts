@@ -4,8 +4,7 @@ type PendingNotification = {
 };
 
 let batchDepth = 0;
-const pendingByStore = new WeakMap<object, PendingNotification>();
-const pendingStores = new Set<object>();
+let pendingByStore = new Map<object, PendingNotification>();
 
 export function getBatchDepth(): number {
   return batchDepth;
@@ -21,16 +20,13 @@ export function scheduleNotification<TState extends object>(
     return;
   }
 
-  const existing = pendingByStore.get(storeRef) as
-    | PendingNotification
-    | undefined;
+  const existing = pendingByStore.get(storeRef);
 
   if (!existing) {
     pendingByStore.set(storeRef, {
       prevState,
       notify: createNotify(prevState),
     });
-    pendingStores.add(storeRef);
     return;
   }
 
@@ -52,13 +48,24 @@ export function batch(fn: () => void): void {
 }
 
 function flushPendingNotifications(): void {
-  for (const storeRef of pendingStores) {
-    const entry = pendingByStore.get(storeRef);
+  if (pendingByStore.size === 0) return;
 
-    if (entry) {
+  // A listener can start another batch while this one is being delivered.
+  const pending = pendingByStore;
+  pendingByStore = new Map();
+
+  let failed = false;
+  let firstError: unknown;
+  for (const entry of pending.values()) {
+    try {
       entry.notify();
+    } catch (error) {
+      if (!failed) {
+        failed = true;
+        firstError = error;
+      }
     }
   }
 
-  pendingStores.clear();
+  if (failed) throw firstError;
 }
